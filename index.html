@@ -3098,7 +3098,9 @@ const max = trailLength * tiers[goldenTier].points;
 const pacesPerPoint = 5;
 // A single-file build (claude.ai link or GitHub Pages) has no server: no judge, votes or reports.
 const STATIC_SITE = typeof FLOCK_STATIC !== 'undefined' && FLOCK_STATIC;
-const practice = new URLSearchParams(location.search).get('mode') === 'practice' || location.hash === '#unlimited';
+// Unlimited is switched off for now. Set UNLIMITED_OPEN to true to bring it back.
+const UNLIMITED_OPEN = false;
+const practice = UNLIMITED_OPEN && (new URLSearchParams(location.search).get('mode') === 'practice' || location.hash === '#unlimited');
 // A switchback trail up one hill. Early points come quickly, so every answer visibly moves the sheep.
 const path = [
   {x:.09,y:.90,score:0, landmark:'Lower Meadow'},
@@ -3810,6 +3812,7 @@ function expireIfNeeded() {
 }
 
 function modeLink() {
+  if (!UNLIMITED_OPEN) return node('span');
   const link = node('a', practice ? 'Back to the daily trail' : 'Play Unlimited', 'text-button');
   link.href = practice ? '#daily' : '#unlimited';
   link.addEventListener('click', event => {
@@ -4180,7 +4183,7 @@ function showHelp() {
     'Every accepted answer adds one sheep and moves your flock up the trail. Rarer answers take you farther. A Golden Sheep is worth 125 points.',
     'All accepted answers are shown after each round and in the trail log. A new game opens at midnight in New York.'
   ]) rules.append(node('li', rule));
-  openDialog('How to play', [rules, node('p', 'Choose untimed play before starting if you’d like more time. Either mode counts as today’s game. Unlimited serves another mixed set every run and keeps your daily streak separate.')]);
+  openDialog('How to play', [rules, node('p', 'Choose untimed play before starting if you’d like more time. Either mode counts as today’s game.')]);
 }
 
 function showStats() {
