@@ -241,7 +241,7 @@ h1,h2{font-family:Georgia,"Times New Roman",serif}a{color:#fae6a8}button:focus-v
 .rank-ladder {position:relative; height:78px; margin:6px 4px 8px;}
 .rank-band {position:absolute; top:22px; height:34px; text-align:center; background:#2c4a3a; border-right:2px solid #16291f; display:flex; align-items:center; justify-content:center; overflow:hidden;}
 .rank-band:first-child {border-radius:7px 0 0 7px;}
-.rank-band:nth-child(4) {border-radius:0 7px 7px 0; border-right:0;}
+.rank-band:nth-child(6) {border-radius:0 7px 7px 0; border-right:0;}
 .rank-band span {font-size:.62rem; line-height:1.05; color:#c5d2bb; padding:0 3px;}
 .rank-band.current {background:#f3cf81;}
 .rank-band.current span {color:#2b1d07; font-weight:850;}
@@ -272,18 +272,9 @@ h1,h2{font-family:Georgia,"Times New Roman",serif}a{color:#fae6a8}button:focus-v
 }
 .trail-label.reached{color:#7a4f00 !important}
 
-.finale-youare {margin:10px 0 0; font-size:1rem; color:#cbd6bf; font-weight:700;}
-.finale .recap-title {font-size:clamp(2.6rem,9vw,4.4rem); line-height:1; margin:2px 0 8px;}
-.finale .recap-title.rank-0 {color:#d9c7a4;}
-.finale .recap-title.rank-1 {color:#fff3d2;}
-.finale .recap-title.rank-2 {color:#ffd56a;}
-.finale .recap-title.rank-3 {color:#ffb347; text-shadow:0 0 18px #ffb34766;}
-.rank-band span {font-size:.72rem;}
-
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐑</text></svg>">
-<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
   <header class="top">
@@ -3107,9 +3098,7 @@ const max = trailLength * tiers[goldenTier].points;
 const pacesPerPoint = 5;
 // A single-file build (claude.ai link or GitHub Pages) has no server: no judge, votes or reports.
 const STATIC_SITE = typeof FLOCK_STATIC !== 'undefined' && FLOCK_STATIC;
-// Unlimited is switched off for now. Set UNLIMITED_OPEN to true to bring it back.
-const UNLIMITED_OPEN = false;
-const practice = UNLIMITED_OPEN && (new URLSearchParams(location.search).get('mode') === 'practice' || location.hash === '#unlimited');
+const practice = new URLSearchParams(location.search).get('mode') === 'practice' || location.hash === '#unlimited';
 // A switchback trail up one hill. Early points come quickly, so every answer visibly moves the sheep.
 const path = [
   {x:.09,y:.90,score:0, landmark:'Lower Meadow'},
@@ -3127,10 +3116,12 @@ const path = [
 // Where a typical player ends the day. The ranks are measured from here.
 const FLOCK_PAR = 210;
 const ranks = [
-  {min:0, title:'Behind the Flock', line:'The flock is just up the hill. Catch up tomorrow.'},
-  {min:160, title:'Part of the Flock', line:'Right there with the flock.'},
+  {min:0, title:'Lost Lamb', line:'You wandered off the trail today.'},
+  {min:110, title:'Behind the Flock', line:'The flock is just up the hill.'},
+  {min:180, title:'Part of the Flock', line:'Right in the middle of the flock.'},
   {min:260, title:'Ahead of the Flock', line:'You climbed past the flock.'},
-  {min:380, title:'Trailblazer', line:'You cut a path nobody else found.'}
+  {min:360, title:'Leading the Flock', line:'The flock is following you.'},
+  {min:500, title:'Shepherd of the Hills', line:'Almost nobody climbs this high.'}
 ];
 const rankFor = score => ranks.filter(rank => score >= rank.min).at(-1);
 
@@ -3819,7 +3810,6 @@ function expireIfNeeded() {
 }
 
 function modeLink() {
-  if (!UNLIMITED_OPEN) return node('span');
   const link = node('a', practice ? 'Back to the daily trail' : 'Play Unlimited', 'text-button');
   link.href = practice ? '#daily' : '#unlimited';
   link.addEventListener('click', event => {
@@ -4032,21 +4022,31 @@ function result() {
     if (pick.reason === 'restored') below.append('Credited after the answer list was corrected. ');
     if (pick.reason === 'judged' && normalize(pick.typed) !== normalize(answer[0])) below.append('Counted “' + pick.typed + '” as ' + answer[0] + '. ');
     if (pick.reason === 'judged-new') below.append('Good one. That answer wasn’t on our list, so it’s been added. ');
-    below.append('+' + (tier.points * pacesPerPoint) + ' paces');
+    below.append('+' + (tier.points * pacesPerPoint) + ' paces · ' + question.a.length + ' accepted answers');
   }
-  else below.textContent = pick.typed ? 'Your answer: ' + pick.typed : 'No points this round.';
+  else below.textContent = pick.typed ? 'Your answer: ' + pick.typed : 'See the accepted answers below.';
   panel.append(below);
   if (!answer && pick.typed) panel.append(reportButton(question, pick.typed));
   if (pick.tier === goldenTier) panel.append(node('p', 'You found this round’s hidden Golden Sheep.', 'result-flavor'));
   else if (pick.tier === 6) panel.append(node('p', 'Too clever by half: this is the “unusual” answer almost everyone thinks of.', 'result-flavor'));
   const actions = node('div', '', 'result-foot');
-  const next = button(index === trailLength - 1 ? 'See where you stand' : 'Keep climbing', 'primary', advance);
+  const next = button(index === trailLength - 1 ? 'Open the trail log' : 'Keep climbing', 'primary', advance);
   const wait = pick.tier ? Math.max(0, walkDuration(tier.points) - (Date.now() - (state.resultAt || 0))) : 0;
   if (wait && !reducedMotion.matches) {
     next.disabled = true;
     setTimeout(() => { next.disabled = false; }, wait);
   }
-  actions.append(next);
+  const book = answerBook(question, pick);
+  reveal.replaceChildren(book);
+  reveal.hidden = false;
+  const jump = node('a', 'See all ' + question.a.length + ' answers', 'secondary');
+  jump.href = '#answer-reveal';
+  jump.addEventListener('click', event => {
+    event.preventDefault();
+    reveal.scrollIntoView({block:'start'});
+    book.querySelector('h3').focus({preventScroll:true});
+  });
+  actions.append(next, jump);
   game.append(ladder, panel, actions);
 }
 
@@ -4060,9 +4060,8 @@ function complete() {
 
   const top = node('div', '', 'finale');
   top.append(node('p', practice ? 'Unlimited run complete' : prettyDate + ' · trail complete', 'finale-kicker'));
-  top.append(node('p', 'You are', 'finale-youare'));
   const title = heading(rank.title);
-  title.classList.add('recap-title', 'rank-' + ranks.indexOf(rank));
+  title.classList.add('recap-title');
   top.append(title, node('p', rank.line + ' ' + (diff >= 0 ? 'You finished ' + diff + ' pts ahead of the flock.' : 'You finished ' + (-diff) + ' pts behind the flock.'), 'finale-line'));
 
   const numbers = node('div', '', 'finale-numbers');
@@ -4114,6 +4113,9 @@ function complete() {
     const body = node('div', '', 'round-pick');
     body.append(node('strong', picked), node('span', tiers[pick.tier].name, 'tier-pill'));
     li.append(head, body);
+    const book = node('details', '', 'round-book');
+    book.append(node('summary', 'See all ' + question.a.length + ' answers'), answerBook(question, pick));
+    li.append(book);
     rounds.append(li);
   });
   game.append(node('h2', 'Your trail', 'recap-log-title'), rounds);
@@ -4176,9 +4178,9 @@ function showHelp() {
     'Type one answer for each of the seven prompts. Ashkenazi, Sephardi, Hebrew and English spellings all count. ' + (STATIC_SITE ? 'If an answer isn’t on the list, try another spelling or another answer.' : 'If your answer isn’t on our list, a judge checks it on the spot, and good answers get added for everyone.'),
     'You get a three-second preview, then 25 seconds to land an answer. Keep guessing while the clock runs.',
     'Every accepted answer adds one sheep and moves your flock up the trail. Rarer answers take you farther. A Golden Sheep is worth 125 points.',
-    'At the end you’ll see where you stand: Behind the Flock, Part of the Flock, Ahead of the Flock, or Trailblazer. A new game opens at midnight in New York.'
+    'All accepted answers are shown after each round and in the trail log. A new game opens at midnight in New York.'
   ]) rules.append(node('li', rule));
-  openDialog('How to play', [rules, node('p', 'Choose untimed play before starting if you’d like more time. Either mode counts as today’s game.')]);
+  openDialog('How to play', [rules, node('p', 'Choose untimed play before starting if you’d like more time. Either mode counts as today’s game. Unlimited serves another mixed set every run and keeps your daily streak separate.')]);
 }
 
 function showStats() {
