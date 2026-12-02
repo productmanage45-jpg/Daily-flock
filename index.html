@@ -280,6 +280,12 @@ h1,h2{font-family:Georgia,"Times New Roman",serif}a{color:#fae6a8}button:focus-v
 .finale .recap-title.rank-3 {color:#ffb347; text-shadow:0 0 18px #ffb34766;}
 .rank-band span {font-size:.72rem;}
 
+.name-box {margin:16px 0 4px; max-width:340px;}
+.name-box label {display:block; font-size:.8rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#e9c879; margin-bottom:5px;}
+.name-box input {width:100%; font-size:1.05rem; padding:10px 12px; border-radius:10px; border:1.5px solid #5d7a63; background:#fff8e6; color:#193b32;}
+.name-box input:focus {outline:3px solid #f1ba56; outline-offset:1px;}
+.name-note {min-height:1.2em; margin:5px 0 0; font-size:.85rem; color:#ffcf8a;}
+
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐑</text></svg>">
@@ -3265,6 +3271,14 @@ function storeProgress() {
 // This public key can only ADD rows; reading the scores is possible only in the owner's Supabase dashboard.
 const SCORES_URL = 'https://jdbetusvkpewmockmbds.supabase.co/rest/v1/flock_plays';
 const SCORES_KEY = 'sb_publishable_iVQxmXnpLDBEYmanNDtlqQ_2C4y2uQf';
+const nameKey = 'daily-flock:name:v1';
+function cleanName(value) {
+  return String(value || '').replace(/[<>{}\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+}
+function playerName() {
+  return cleanName(read(nameKey, ''));
+}
+
 function sendScore() {
   if (practice || state.scoreSent || !window.fetch) return;
   const player = voterId();
@@ -3281,7 +3295,7 @@ function sendScore() {
   fetch(SCORES_URL, {
     method:'POST', keepalive:true,
     headers:{apikey:SCORES_KEY, 'Content-Type':'application/json', Prefer:'return=minimal'},
-    body:JSON.stringify({play_day:day, player, mode:state.mode === 'timed' ? 'timed' : 'untimed', score:total(), rank:rankFor(total()).title, picks})
+    body:JSON.stringify({play_day:day, player, player_name:playerName() || null, mode:state.mode === 'timed' ? 'timed' : 'untimed', score:total(), rank:rankFor(total()).title, picks})
   }).then(response => {
     if (!response.ok) { state.scoreSent = false; write(key, state); }
   }).catch(() => { state.scoreSent = false; write(key, state); });
@@ -3863,12 +3877,38 @@ function welcome() {
   title.tabIndex = -1;
   const accent = node('em', 'Flock.');
   title.append('The Daily', node('br'), accent);
+  // The player's name goes with their score to the owner's private scores table.
+  const nameBox = node('div', '', 'name-box');
+  const nameLabel = node('label', 'Your name');
+  nameLabel.htmlFor = 'player-name';
+  const nameInput = document.createElement('input');
+  nameInput.id = 'player-name';
+  nameInput.type = 'text';
+  nameInput.maxLength = 40;
+  nameInput.autocomplete = 'name';
+  nameInput.placeholder = 'First and last name';
+  nameInput.value = playerName();
+  const nameNote = node('p', '', 'name-note');
+  nameNote.setAttribute('role', 'status');
+  nameBox.append(nameLabel, nameInput, nameNote);
+  const go = mode => {
+    const name = cleanName(nameInput.value);
+    if (!name) {
+      nameNote.textContent = 'Type your name to start.';
+      nameInput.focus();
+      return;
+    }
+    write(nameKey, name);
+    begin(mode);
+  };
+  nameInput.addEventListener('keydown', event => { if (event.key === 'Enter') go('timed'); });
+  nameInput.addEventListener('input', () => { nameNote.textContent = ''; });
   const actions = node('div', '', 'actions start-actions');
-  actions.append(button(practice ? 'Start a run' : 'Start the climb', 'primary', () => begin('timed')),
-    button('Play untimed', 'secondary', () => begin('untimed')));
+  actions.append(button(practice ? 'Start a run' : 'Start the climb', 'primary', () => go('timed')),
+    button('Play untimed', 'secondary', () => go('untimed')));
   game.append(top, title,
     node('p', 'Seven quick questions. Any right answer counts, but the rarer it is, the farther your flock climbs.', 'intro-copy'),
-    actions, node('p', 'Seven prompts · 25 seconds each · one Golden Sheep per prompt', 'keyboard-note'), modeLink());
+    nameBox, actions, node('p', 'Seven prompts · 25 seconds each · one Golden Sheep per prompt', 'keyboard-note'), modeLink());
 }
 
 function asking(focus) {
