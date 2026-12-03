@@ -2102,8 +2102,8 @@ function P(group, id, q, options, text) {
 }
 
 function buildPrompt({group, id, q, options, text}) {
-  const {from = [], titles = false, drop = [], scope = '', skip = []} = options;
-  const question = {id, group, q, scope, titles, drop, editorial:true};
+  const {from = [], titles = false, drop = [], scope = '', skip = [], retired = false, wrong = []} = options;
+  const question = {id, group, q, scope, titles, drop, editorial:true, retired, wrong};
   const rows = parseTiers(text);
   if (rows.filter(row => row.tier === 5).length !== 1) throw new Error(id + ' needs exactly one Golden Sheep');
   const owner = new Map();
@@ -2737,6 +2737,105 @@ P('culture','expressions','Name a Jewish greeting or expression.',{from:['everyd
 G: Tzeischem leshalom~tzeitchem leshalom~tzeischem l'sholom
 `);
 
+
+/* ---------------------------------------------- BOUNDED PROMPTS (Dec 2026)
+   Short, closed categories: every right answer is on a list a player could know,
+   so fewer good answers get rejected. Preferred for daily play. */
+
+P('people','shevatim','Name one of the Shevatim.',{drop:['shevet','sheivet','tribe of','the tribe of','tribe']},`
+1: Yehuda~yehudah~judah~yehudo~יהודה | Levi~levy~לוי | Reuven~reuben~ruven~ראובן | Yosef~yoseph~joseph~yossef~yoisef~יוסף
+6: Binyamin~benjamin~binyomin~binyamen~בנימין
+2: Shimon~simeon~shimeon~shimen~שמעון | Dan~דן | Naftali~naftoli~naphtali~נפתלי | Gad~גד | Asher~אשר | Yissachar~yisachar~issachar~yissochor~yisochor~yissaschar~יששכר | Zevulun~zevulen~zebulun~zevulan~zvulun~זבולון
+3: Ephraim~efraim~efrayim~ephrayim~אפרים
+G: Menashe~menasheh~manasseh~menasse~menashe~מנשה
+`);
+
+P('past','makkos','Name one of the Ten Makkos.',{drop:['makas','makkas','makkos','makah','plague of','the plague of','plague','makka']},`
+1: Dam~blood~dahm~turning water to blood~דם | Tzefardea~frogs~frog~tzfardeia~tzefardeiah~tzfardea~tzefardaya~צפרדע | Makas Bechoros~bechoros~bechorot~death of the firstborn~killing of the firstborn~death of firstborns~killing of firstborns~death of the firstborns~killing the firstborns~firstborn~killing the firstborn~makkas bechoros~בכורות
+6: Choshech~darkness~choshekh~chosech~choshek~חשך
+2: Arbeh~locusts~locust~grasshoppers~arbe~ארבה | Kinim~lice~gnats~kinnim~kinim~כנים | Barad~hail~fire and hail~hail and fire~ברד
+3: Arov~wild animals~wild beasts~orov~mixture of animals~insects~flies~arob~ערוב | Shechin~boils~sh'chin~shchin~boil~שחין
+G: Dever~pestilence~cattle disease~cattle plague~livestock disease~plague on livestock~animal plague~murrain~disease~sick animals~דבר
+`);
+
+P('mitzvos','mishkan','Name something in the Mishkan.',{drop:['the','hamishkan','in the mishkan','of the mishkan']},`
+1: Aron~aron kodesh~ark~holy ark~ark of the covenant~aron habris~aron hakodesh~ארון | Menorah~menora~candelabra~golden menorah~מנורה | Shulchan~table~the shulchan~golden table~shulchan hapanim~שולחן | Mizbeach~altar~mizbayach~mizbeyach~mizbeiach~mizbe'ach~מזבח
+6: Keruvim~kruvim~cherubim~cherubs~kerubim~keruv~כרובים
+2: Luchos~tablets~the luchos~luchos habris~luchot~two tablets~לוחות | Lechem Hapanim~showbread~12 loaves~twelve loaves~lechem hapunim | Mizbach Haketores~golden altar~incense altar~mizbeach hazahav~mizbach hazahav~mizbeach haketores~mizbeach haketoret~inner altar~mizbach hapnimi | Mizbach Hanechoshes~copper altar~outer altar~mizbeach hanechoshes~mizbeach haolah~mizbach haolah~mizbeach ha'olah~bronze altar~mizbach hachitzon | Kiyor~laver~washstand~kior~kiyor~wash basin~washing basin~basin~kiyor nechoshes | Paroches~curtain~parochet~veil~parocheth | Kodesh Hakodashim~holy of holies~kodesh kodashim~kodesh hakadoshim | Kodesh~the kodesh~heichal~holy place | Ohel Moed~tent of meeting~ohel mo'ed | Korbanos~sacrifices~korbonos~offerings | Ketores~incense~ketoret~ketores | Kapores~kaporet~ark cover~cover of the aron~kaporess | Choshen~breastplate~choshen mishpat~choshen | Efod~ephod~aifod | Kohen Gadol~high priest~kohein gadol~aharon~aaron~aharon hakohen | Bigdei Kehuna~priestly garments~bigdei kehunah~bigdei kehunah gedolah
+3: Kerashim~beams~planks~boards~krashim | Adanim~sockets~adonim~silver sockets | Yerios~curtains~yeriot~tapestries~yerios | Masach~screen~gate curtain~masach hapesach | Chatzer~courtyard~the courtyard~chatzeir~chatzer hamishkan | Badim~poles~staves~carrying poles | Tzitz~headplate~forehead plate~golden plate~tzitz hazahav | Mitznefes~turban~mitznefet | Me'il~robe~meil~the robe~bells~paamonim~pomegranates~rimonim | Avnet~belt~sash | Kesones~tunic~kutones~ksones~kuttones | Urim Vetumim~urim v'tumim~urim | Ner Maaravi~western lamp~ner hamaaravi | Gevi'im~cups~gviim | Kaftorim~knobs | Perachim~flowers | Kohanim~priests~kohen~kohein | Leviim~levites~levi'im | Shemen Hamishcha~anointing oil~shemen mishcha | Shemen Zayis~olive oil~oil~shemen | Amudim~pillars~columns~amudei hamasach | Shechinah~shechina~shchina~hashra'as hashechina | Ananei Hakavod~clouds of glory~cloud~anan | Avnei Shoham~shoham stones~onyx stones~stones on the efod | Twelve stones~12 stones~avnei miluim~stones of the choshen
+4: Bricha~middle bar~bariach hatichon~bricha hatichon~bariach | Yesedos~pegs~yeseidos~stakes~yesdos | Kerasim~clasps~hooks~karsos~krasim | Lulaos~loops~lulaot | Mizrak~basins~mizrakim~sprinkling basins | Machtos~firepans~fire pans~machta | Michseh~cover of skins~tachash skins~oros techashim~orot techashim~tachash | Oros Eilim~ram skins~red ram skins | Karnos~horns of the altar~karnos hamizbeach~kranos | Kevesh~ramp~ramp of the altar | Mechbar~grating~michbar | Tzintzenes~jar of manna~tzintzenes haman~manna jar | Mateh Aharon~aharon's staff~aaron's staff~staff of aharon~aaron's rod | Vavim~hooks on the pillars | Sefer Torah~moshe's sefer torah
+G: Michnasayim~pants~breeches~michnesayim~linen pants~michnasaim
+`);
+
+P('mitzvos','korbanos','Name a type of korban.',{drop:['korban','korbon','karbon','the','offering','sacrifice']},`
+1: Olah~burnt offering~oleh~ola~עולה | Chatas~chattas~chatat~sin offering~chatos~חטאת | Korban Pesach~pesach~paschal lamb~pesach offering~paschal~pesach lamb
+6: Tamid~daily offering~tamid shel shachar~tomid~תמיד
+2: Asham~guilt offering~ashom~אשם | Shelamim~peace offering~shlamim~shlomim~שלמים | Mincha~meal offering~flour offering~minchah~מנחה | Todah~thanksgiving offering~toda~todah~תודה | Musaf~mussaf~musaf offering~musaf shabbos~korban shabbos~korban musaf shabbos~musaf rosh chodesh | Ketores~incense~ketoret | Nesachim~libations~nesech~wine libation~nisuch hayayin~nisuch hamayim~water libation | Bikkurim~first fruits~bikurim | Chagigah~chagiga~korban chagigah | Olas Re'iyah~reiyah~re'iyah~olas reiya~reiya | Bechor~firstborn animal~bechor behema | Maaser Beheima~maaser behema~animal tithe~maaser beheimah | Se'ir Hamishtaleach~scapegoat~seir laazazel~azazel~sair hamishtaleach~seir hamishtaleach | Oleh Veyored~oleh v'yored~olah veyored~sliding scale offering | Shtei Halechem~two loaves~shtei halechem | Omer~omer offering~korban haomer~mincha haomer | Lechem Hapanim~showbread | Korban Nazir~nazir~nezirus | Korban Yoledes~yoledes~yoledet~birth offering | Korban Metzora~metzora | Para Adumah~red heifer~parah adumah~parah | Pesach Sheni
+3: Asham Taluy~asham talui~doubtful guilt offering | Asham Vadai | Chatas Ha'of~bird offering~chatas haof~birds | Olas Ha'of~olas haof~turtle doves~torim~bnei yonah~doves~pigeons | Minchas Chavitin~chavitin | Minchas Nesachim | Minchas Sotah~sotah | Par He'elem Davar~par heelem davar~par helem davar | Chatas Kohen Gadol | Korban Nesiim~nesiim~korbonos hanesiim | Milluim~eil hamiluim~miluim~milu'im | Shalmei Simcha~simcha~shalmei simchah | Korban Tzibbur~tzibbur~communal offering | Korban Yachid~private offering | Nedavah~nedava~voluntary offering~donation | Neder~vow offering | Asham Gezeilos~asham gzeilos~asham gezeilos | Asham Meilos~meilah~asham meilah | Asham Shifcha Charufa~shifcha charufa | Eglah Arufah~egla arufa~eglah arufa | Korban Chatas Yom Kippur~yom kippur offering~avodas yom kippur | Kiddush Hachodesh? 
+G: Korban Ha'Eitzim~wood offering~korban haeitzim~korban eitzim~korban ha'etzim~kurban eitzim
+`.replace('| Kiddush Hachodesh? ', ''));
+
+P('places','mountains','Name a mountain in Tanach.',{drop:['har','harei','mount','mountain','mt','the mountain of','mountains of','the mount of','mt.']},`
+1: Har Sinai~sinai~mount sinai~mt sinai~har sinay~סיני | Har Hamoriah~moriah~mount moriah~har hamoria~har habayis~temple mount~moriyah~har hamoriyah~hamoriah | Har Nevo~nevo~mount nebo~nebo~har nebo
+6: Har Ararat~ararat~harei ararat~mount ararat~mountains of ararat~arrarat
+2: Har Hacarmel~carmel~mount carmel~har carmel~har karmel~hacarmel~karmel | Har Tziyon~tziyon~zion~mount zion~har tzion~tzion~har zion | Har Hazeisim~mount of olives~har hazeitim~zeisim~zeitim~olives~har hamishcha~har hamashchis | Har Gerizim~gerizim~mount gerizim~har grizim~grizim | Har Eival~eival~ebal~mount ebal~har eval~eval~har eivel | Hor Hahar~hor~mount hor~har hahar~hor hahor | Har Gilboa~gilboa~mount gilboa~gilboah | Har Tavor~tavor~mount tabor~tabor~har tabor | Har Chorev~chorev~horeb~mount horeb~choreiv~har haelokim~har ha'elokim~mountain of god~mountain of g-d | Har Chermon~chermon~hermon~mount hermon~har hachermon~hachermon | Har Seir~seir~mount seir~sair
+3: Har Hapisgah~pisgah~rosh hapisgah~hapisgah | Har Gilad~gilad~mount gilead~harei gilad~gilead | Har Efraim~har ephraim~mount ephraim~efraim~ephraim | Givas Hamoreh~moreh~har hamoreh~hill of moreh | Har Levanon~levanon~lebanon~mount lebanon | Har Senir~senir | Har Amanah~amanah~amana | Harei Haavarim~avarim~har haavarim~abarim | Har Paran~paran | Har Shomron~shomron~samaria | Har Halak~halak~mount halak | Har Baal Chatzor~baal chatzor | Har Gaash~gaash | Har Yearim~yearim | Har Haemori~mountain of the emori~har haemori | Harei Bashan~bashan~har bashan | Har Shefer~shefer | Har Peor~peor | Har Yehuda~harei yehuda~judean hills~judean mountains~yehuda | Har Naftali~naftali | Har Ba'alah~baalah | Har Tzemaraim~tzemaraim | Sela Hamachlekos~rock of escape | Har Hachachila~chachila~givas hachachila
+G: Har Tzalmon~tzalmon~salmon~zalmon
+`);
+
+P('places','waters','Name a river, sea or lake in Tanach.',{drop:['nahar','nehar','river','yam','sea','the','lake','nachal','brook','the river','the sea','waters of','mei']},`
+1: Yarden~jordan~jordan river~nehar hayarden~yardein~hayarden~ירדן | Yam Suf~red sea~sea of reeds~yam soof~ים סוף | Nilus~nile~ye'or~yeor~the nile~nile river~nilus~yeor mitzrayim~יאור
+6: Yam Hamelach~dead sea~salt sea~yam hamelech~yam hamaves~hamelach~ים המלח
+2: Kinneres~kinneret~sea of galilee~yam kinneret~lake kinneret~kineret~yam kinneres~kinnereth~lake tiberias~yam teveria~כנרת | Yam Hagadol~mediterranean~mediterranean sea~the great sea~yam hatichon~great sea~hagadol | Prat~euphrates~nehar prat~perat~פרת | Chidekel~tigris~hidekel~chiddekel~chidekel | Pishon~pishon~pison | Gichon~gihon~gichon spring~maayan hagichon~gichon | Kishon~nachal kishon~kishon river~kishon | Yabok~jabbok~yaboc~nachal yabok~yabbok | Arnon~nachal arnon~arnon | Kidron~nachal kidron~kidron valley | Mei Meriva~waters of meribah~meriva~meribah~be'er miriam~miriam's well~beer miriam | Marah~bitter waters~mara~mei marah
+3: Shiloach~siloam~pool of siloam~breichas hashiloach~shiloah | Nachal Kerit~kerit~cherith~nachal krit~krit | Mei Merom~merom~waters of merom | Nahar Kevar~kevar~chebar~kebar~kvar | Nahar Ahava~ahava~ahavah | Gozan~nahar gozan | Avanah~amana river~avana | Parpar | Nachal Zered~zered | Nachal Eshkol~eshkol | Nachal Sorek~sorek | Nachal Besor~besor | Nachal Gerar~gerar | Nachal Mitzrayim~brook of egypt~nachal mitzrayim | Breichas Cheshbon~pools of heshbon~breichos cheshbon | Breichas Shlomo~solomon's pools~pools of solomon | Breichas Givon~pool of gibeon~breichas gibeon | Ein Gedi~en gedi | Ein Rogel~en rogel | Be'er Sheva~beer sheva~beersheba~be'er sheba | Be'er Lachai Roi~beer lachai roi~lachai roi | Mei Nimrim~nimrim | Nachal Shittim~shittim | Nachal Kanah~kanah | Ein Shemesh~en shemesh | Ein Mishpat~en mishpat | Be'er Eilim~beer eilim | Elim~twelve springs~12 springs | Yam Yazer~yazer
+G: Ulai~nahar ulai~ulai river~eulaeus
+`);
+
+P('culture','mefarshim','Name a commentary on Chumash.',{drop:['the','commentary','peirush','perush','al hatorah','on chumash','on the torah','on torah','al hachumash','on the chumash']},`
+1: Rashi~rashi al hatorah~רש״י~רשי | Ramban~nachmanides~ramban al hatorah~רמב״ן | Ibn Ezra~even ezra~avraham ibn ezra~ibn ezrah~אבן עזרא | Onkelos~targum onkelos~targum~unkelos~תרגום
+6: Ohr Hachaim~or hachaim~ohr hachayim~or hachayim~ohr hachaim hakadosh~orhachaim~אור החיים
+2: Sforno~seforno~sporno~ספורנו | Kli Yakar~keli yakar~kli yokor~כלי יקר | Baal Haturim~baal hatturim~ba'al haturim~baal haturim~turim | Rabbeinu Bachya~rabbeinu bechaye~bechaye~rabeinu bachya~bachya~rabbeinu bachye | Abarbanel~abravanel~abrabanel~abarbanell | Malbim | Rashbam | Daas Zekeinim~daas zekenim~daat zekenim~baalei hatosfos~daas zkeinim~tosfos~tosafos~tosfos al hatorah | Chizkuni~chizkuni | Targum Yonasan~targum yonasan ben uziel~yonasan ben uziel~targum jonathan~targum yonatan | Sifsei Chachamim~siftei chachamim~sifsei chachomim~sifsei chachumim | Haamek Davar~netziv~ha'amek davar | Meshech Chochmah~meshech chochma~ohr sameach~meshech chachma | Torah Temimah~torah temima | Alshich~alshich hakadosh~toras moshe alshich | Rav Hirsch~hirsch~rabbi samson raphael hirsch~hirsch chumash~rsr hirsch~rav shamshon rafael hirsch~rav samson raphael hirsch~rav shimshon refael hirsch | Gur Aryeh~maharal | Mizrachi~re'em~reem | Kesav Vehakabbalah~ksav vehakabala~haksav vehakabalah | Yalkut Me'am Loez~meam loez~me'am lo'ez | Oznayim Latorah~oznaim latorah | Midrash Rabbah~medrash rabbah~midrash~medrash~bereishis rabbah~bereishit rabbah~shemos rabbah~vayikra rabbah~bamidbar rabbah~devarim rabbah | Baal Haturim Ha'aroch~tur haaroch~tur ha'aroch~peirush hatur haaroch
+2: Artscroll~stone chumash~artscroll chumash~the stone chumash | Mikraos Gedolos~mikraot gedolot
+3: Shelah~shelah hakadosh~shnei luchos habris~shla | Midrash Tanchuma~tanchuma | Yalkut Shimoni~yalkut | Zohar~zohar hakadosh | Mechilta | Sifri~sifrei | Sifra~toras kohanim | Targum Yerushalmi | Aderes Eliyahu~gra~vilna gaon~the gra~gra al hatorah | Kedushas Levi | Noam Elimelech | Meor Einayim~me'or einayim | Toldos Yaakov Yosef | Degel Machane Efraim~degel machaneh ephraim~degel | Likutei Torah | Torah Ohr | Sfas Emes~sefas emes~sefat emet | Shem Mishmuel | Mei Hashiloach | Divrei Yoel | Beis Halevi~bais halevi | Chasam Sofer~toras moshe | Ksav Sofer | Akeidas Yitzchak~akeida | Toldos Yitzchak | Kli Chemdah | Panim Yafos | Ohel Yaakov~dubno maggid~the maggid of dubno | Paneach Raza | Hadar Zekeinim | Riva | Rabbeinu Chananel~rabeinu chananel | Rav Saadia Gaon~rasag~saadia gaon | Radak~kimchi~redak | Ralbag~gersonides | Shadal~luzzatto~shmuel david luzzatto | Chofetz Chaim al hatorah | Nesivos Shalom | Michtav Me'Eliyahu~michtav meeliyahu | Sichos Mussar | Darash Moshe | Emes L'Yaakov~emes leyaakov | Imrei Emes | Bnei Yissaschar
+4: Rokeach~rokeach al hatorah | Chomas Anach~chida | Ibn Kaspi~kaspi | Moshav Zekeinim | Rabbeinu Efraim | Tosfos Hashalem~torah shleimah~torah shelemah | Levush Haorah | Be'er Yitzchak | Nachalas Yaakov | Maskil Ledavid | Divrei Dovid~taz al hatorah | Shach al hatorah | Rinas Yitzchak | Pardes Yosef | Melo Ha'omer
+G: Bechor Shor~rabbi yosef bechor shor~bekhor shor
+`);
+
+P('people','chassidus','Name a Chassidus.',{drop:['chassidus','chasidus','chassidim','hasidim','hasidut','the','dynasty','chassidishe']},`
+1: Chabad~lubavitch~lubavitcher~chabad lubavitch~lubavitch~חב״ד~habad | Satmar~satmarer~satmer | Belz~belzer~bels | Ger~gur~gerrer~gerer~gor | Bobov~bobover~bobow
+6: Breslov~bratslav~breslev~breslover~braslav~bratzlav~na nach~na nach nachma
+2: Vizhnitz~viznitz~vizhnitzer~vizhnits~wiznitz~vishnitz~vizhnitz monsey~vizhnitz bnei brak | Skver~square~new square~skverer~skvira | Sanz~tzanz~sanzer~tzanzer~nowy sacz | Klausenburg~sanz klausenburg~klausenberger~klausenberg | Munkacs~munkatch~munkatcher~munkacz | Pupa~pappa~puppa | Spinka~spinker | Karlin-Stolin~karlin~stolin~karliner~stoliner~karlin stolin | Boyan~boyaner | Toldos Aharon~toldos aharon~reb arele~toldos avraham yitzchak~toldot aharon | Slonim~slonimer | Modzitz~modzitzer~modzhitz | Sadigura~sadigora~sadiger | Tosh~tosher~tash | Skulen~skulener~skulyan | Kaliv~kalev~kaliver~kalever~nagykallo | Nadvorna~nadvorner~nadvirna | Lelov~lelover | Boston~bostoner | Dushinsky~dushinsker~dushinski | Rachmastrivka~rachmastrivker | Biala~bialer | Amshinov~amshinover | Seret Vizhnitz~seret viznitz | Bobov 45~bobov forty five | Shomrei Emunim | Kretchnif~kretshnif~kretchnif | Sighet~siget~sigheter | Chernobyl~chernobyler~tchernobyl
+3: Chortkov~tchortkov~chortkover~czortkow | Husyatin~husyatiner | Ruzhin~rizhin~ruzhiner | Kossov~kosov~kosover~kossover | Machnovka~machnovker~belz machnovka | Talna~tolna~talner~tolner | Trisk~trisker | Hornosteipel~hornosteipler | Makarov~makarover | Alexander~aleksander~alexsander | Radzin~radziner | Izhbitza~izbica~izhbitzer | Sochatchov~sochatchover | Kotzk~kotzker | Pshischa~peshischa~przysucha | Vorki~vurka~varka | Strikov~strikover | Radomsk~radomsker | Ozherov~ozharov | Kozhnitz~koznitz~kozhnitzer | Ziditchov~zidichov~zhidachov | Komarno~komarna | Dinov~dinover~dynow | Ropshitz~ropshitzer~ropczyce | Sassov~sassover | Lizensk~lizhensk~lezajsk | Rimanov~rimanover | Lublin | Apta~apt~apter | Berditchev~berditchever~berdichev | Mezritch~mezeritch~mezritcher | Nikolsburg | Shotz~shotzer | Pittsburgh~pittsburgher | Zvhil~zvil~zhvil~zvhiler | Dzikov~dzikover | Bluzhev~bluzhever | Ribnitz~ribnitzer | Shinova~shinever~shinover | Stropkov~stropkover | Melitz~melitzer | Kerestir~keresztur~kerestirer | Kopishnitz~kopyczynitz | Liska~lisker | Stretin~strettin | Premishlan~premishlaner | Lechovitch~lechovitcher | Kobrin~kobriner | Koidanov~koidanover | Novominsk~novominsker | Gostynin | Kalisch~kalish | Vasloi~vaslui | Erlau~erlauer | Sanz-Tzefas~sanz tzfas | Mishkoltz~mishkolc | Zutchka~zutshka | Kashoi~kashau | Pinsk-Karlin~pinsk | Yampola | Rachmastrivka
+G: Shtefanesht~stefanesti~shtefaneshter
+`);
+
+P('calendar','months','Name a Jewish month.',{drop:['chodesh','month of','the month of','rosh chodesh','month']},`
+1: Nissan~nisan~nissan~ניסן | Tishrei~tishri~tishrey~תשרי | Adar~אדר | Elul~אלול
+6: Kislev~kislef~kislaiv~כסלו
+2: Av~menachem av~ov~אב | Sivan~sivon~סיון~סיוון | Iyar~iyyar~iyar~eyar~אייר | Cheshvan~marcheshvan~mar cheshvan~heshvan~charshvan~חשון~חשוון | Teves~tevet~teiveis~טבת | Shevat~shvat~sh'vat~shvat~שבט | Tammuz~tamuz~tamoz~תמוז
+3: Adar Sheni~adar beis~adar ii~adar 2~adar bet~second adar | Adar Rishon~adar aleph~adar i~adar 1~first adar
+4: Ziv~yerach ziv | Bul~yerach bul | Aviv~chodesh haaviv~chodesh ha'aviv
+G: Eisanim~ethanim~yerach haeisanim~eitanim~yerach ha'eisanim
+`);
+
+P('culture','aleph-beis','Name a letter of the Aleph-Beis.',{drop:['the letter','letter','os']},`
+1: Aleph~alef~alif~olef~א | Beis~bet~beit~bais~bes~vais~veis~vet~ב | Shin~ש
+6: Tav~taf~sav~tof~saf~taw~ת
+2: Gimmel~gimel~gimmal~gimel~ג | Dalet~daled~dalid~ד | Hei~hey~heh~hay~ה | Mem~mem sofit~final mem~מ~ם | Nun~nun sofit~final nun~noon~נ~ן | Yud~yod~yood~י | Lamed~lamid~lomed~ל | Kuf~kof~koof~qof~ק
+3: Vav~vov~waw~vuv~ו | Ches~chet~het~cheis~chess~ח | Reish~resh~raish~ר | Chaf~kaf~khaf~caf~chaf sofit~final chaf~כ~ך | Pei~peh~fei~feh~fey~pay~pey~fay~פ~ף~pei sofit | Ayin~ayen~ע | Tzadi~tzaddik~tzadik~tsadi~tsadik~tzadi sofit~final tzadi~צ~ץ | Sin~seen~שׂ
+4: Zayin~zain~zayen~ז | Samech~samekh~somech~samach~ס
+G: Tes~tet~teth~teis~tess~ט
+`);
+
+P('calendar','chanukah','Name something connected to Chanukah.',{drop:['the'], wrong:['Chanukah','Hanukkah','Chanuka','Hanukah','Chanukkah','Hanuka']},`
+1: Menorah~menora~chanukah menorah~chanukiyah~hanukiya | Latkes~latke~potato latkes~levivot | Dreidel~dreidels~sevivon | Sufganiyot~sufganiyah~sufganiya~jelly donuts~jelly doughnuts~donuts~doughnuts~ponchkes | Maccabees~maccabim~the maccabees~macabees | Chanukah gelt~gelt~chocolate coins~chocolate gelt
+6: Oil~jug of oil~pach shemen~cruse of oil~the oil~olive oil~shemen~flask of oil
+2: Candles~chanukah candles~neiros~neros~lighting candles~lighting the menorah~hadlakas neiros | Shamash~shammash~shamos~shames | Maoz Tzur~maoz tsur~mooz tzur | Hallel | Al Hanissim~al hanisim | Yehuda HaMaccabi~yehuda hamaccabee~judah maccabee~judah the maccabee | Matisyahu~mattisyahu~mattathias~matityahu | Antiochus~antiochus epiphanes | Yevanim~greeks~the greeks~greek army~syrian greeks | Beis Hamikdash~the temple~temple~beis hamikdosh~second temple | Chashmonaim~chashmonayim~hasmoneans~chashmonai | Nes Gadol Haya Sham~nes gadol haya po~great miracle happened there | Eight nights~8 nights~eight days~8 days | Haneiros Halalu~haneros halalu | Kislev~25 kislev~chof hey kislev | Window~menorah in the window~lighting in the window | Presents~gifts~chanukah presents | Miracle of the oil~nes pach hashemen~the miracle
+3: Yehudis~judith~yehudit | Elazar and the elephant~elazar~elazar avaran | Chana and her seven sons~chana and seven sons~hannah and her seven sons | Zos Chanukah~zot chanukah | Cheese~dairy foods~milchigs~eating dairy | Modiin~modi'in | Mehadrin min hamehadrin~mehadrin | Pirsumei nisa~pirsumei nissa~publicizing the miracle | Rosh Chodesh Teves~rosh chodesh tevet | Beis Shammai and Beis Hillel~beis hillel~adding a candle each night~mosif vehoilech | Shabbos Chanukah | Krias HaNesiim~nesiim~torah reading of the nesiim | Misyavnim~hellenists~hellenist jews | Kohen Gadol~kohen gadol's seal~seal of the kohen gadol~chosam shel kohen gadol | Below twenty amos~20 amos | Opposite the mezuzah~left side of the door~doorway | Chanukas Hamizbeach~rededication of the altar~rededication of the temple | Wicks~psilos~ptilos | Olive oil menorah~oil menorah | Bnei Chashmonai
+4: Megillas Antiochus~megilat antiochus~scroll of antiochus | Nikanor~nicanor | Apollonius | Seron | Lysias | Bacchides | Yochanan Kohen Gadol~yochanan ben matisyahu | Shimon HaChashmonai~shimon the hasmonean | Yonasan HaChashmonai~jonathan apphus | Beis Zecharia~beit zechariah | Emmaus | Beis Choron~beit horon | Yemei shmonah~shemonas yemei chanukah
+G: Yom Nikanor~yom nicanor~day of nikanor
+`);
+
 // The bank is built at the end of more-answers.js, after the extra answers are merged in.
 
 ;
@@ -2858,6 +2957,140 @@ const moreAnswers = {
 };
 for (const prompt of flockPrompts) {
   if (moreAnswers[prompt.id]) prompt.text += '\n' + moreAnswers[prompt.id];
+}
+
+// Dec 3 fixes: real answers players typed that were wrongly rejected (or sent to the wrong "did you mean").
+const fixAnswers = {
+
+'chanukah':`
+1: Menorah~menorah lighting~lighting the menorah~chanukah menorah
+2: Candles~lighting~lighting candles~licht | Miracle of the oil~nes~miracle~a miracle~nes gadol~the nes | Applesauce~latkes and applesauce~apple sauce | Fried foods~fried food~fritters~frying | Yevanim~greek soldiers~greek army~the greek army | Cheese~cheese latkes~dairy~milchig
+3: Chanukah party~chanukah parties~chanukah mesibah~mesibas chanukah | Sour cream | I Have a Little Dreidel~dreidel song~dreidel dreidel dreidel | Krias HaNesiim~torah reading~kriah of the nesiim | Shimon HaChashmonai~shimon | Yochanan Kohen Gadol~yochanan | Chanukas Hamizbeach~mizbeach~the mizbeach~altar | Mi Yimalel~mi yemalel~who can retell | Banu Choshech~banu choshech legaresh | Nun Gimmel Hei Shin~dreidel letters~gimmel~nun gimel hey shin~nun gimmel hey shin
+`,
+'sweets':`
+1: Hamantaschen~haman's ears~hamans ears
+2: Seven layer cake~7 layer cake~seven layer~rainbow cake | Crumb cake~crumbcake~crumb | Cheese danish~danishes~danish pastries | Kokosh cake~kokosh roll | Rugelach~rugaleh~rugalach
+3: Poppy seed cake~mohn cake~poppyseed cake~mohn | Pound cake | Coffee cake | Bundt cake | Yeast cake~yeast dough cake | Jello~jello mold~jelly
+4: Plava | Schnecken~shnecken
+`,
+'israel-city':`
+1: Tel Aviv~tlv~tel-aviv~telaviv | Jerusalem~yerushalayim ir hakodesh~ir hakodesh
+2: Shechem~nablus | Yericho~jericho | Beis Lechem~bethlehem~beit lechem | Har Nof | Ramot | Geula~geulah | Meah Shearim~mea shearim | Rechasim~rekhasim
+3: Gush Etzion | Gaza~aza | Golan~ramat hagolan~golan heights | Kfar Vradim | Ir Dovid~city of david | Bayit Vegan~bayit v'gan | Sanhedria | Kiryat Mattersdorf~mattersdorf | Ramat Shlomo | Givat Shaul | Rechavia~rehavia | Katamon | Talpiot | Pisgat Zeev | Neve Yaakov | Romema | Kiryat Belz | Kiryat Sanz | Kiryat Vizhnitz | Ramat Eshkol | Maalot Dafna | Gilo | Har Homa | Ramat Beit Shemesh Aleph~rbs a | Ramat Beit Shemesh Bet~rbs b
+`,
+'neviim':`
+2: Yonah~yonah ben amitai~yonah ben amittai | Hoshea~hoshea ben beeri~hoshea ben be'eri
+3: Ezra~ezra hasofer
+4: Rivka~rivkah~rivka imeinu | Rochel~rachel~rochel imeinu | Leah~leah imeinu | Neriya~neriyah | Seraya~serayah | Azarya ben Oded~azarya~azariah | Iyov~job | Nechemia~nechemya~nehemiah
+`,
+'israel-leaders':`
+1: Menachem Begin~begin menachem | Isaac Herzog~buji herzog~bougie herzog~yitzchak herzog~buji
+2: Reuven Rivlin~rivlin reuven~ruvi rivlin
+`,
+'brachos':`
+1: Shehakol~shehakol nihiya bidvaro~shehakol nihyeh bidvaro~shehakol nihye bidvaro
+2: Birchos Hatorah~birkas hatorah~birchas hatorah~birkat hatorah | Borei Minei Besamim~borek mine besomin~borei mini besamim~borei minei besomim~borei mine besomim
+`,
+'masechta':`
+1: Bava Kamma~bk~baba kamma | Bava Metzia~bm~baba metziah
+2: Bava Basra~bb | Avodah Zarah~az~avoda zara | Sukkah~succah~sukah~succa
+`,
+'tannaim':`
+1: Rabbi Shimon bar Yochai~rabbi shimon~reb shimon~r shimon | Hillel~beis hillel~bais hillel~hillel hazaken | Shammai~beis shammai~bais shammai~shammai hazaken
+2: Rabban Gamliel~rabban gamliel hazaken~rabban gamliel of yavneh~rabban gamliel d'yavneh | Rabbi Chanania ben Teradion~rabbi chanina ben tradyon~chanania ben teradion~chanina ben teradyon | Shmuel Hakatan~shmuel hakoton~shmuel hakattan
+3: Rabbi Yoshiya~rabbi yoshiyah~rabbi yoshia
+`,
+'kosher-takeout':`
+1: Pasta~spaghetti and meatballs~noodles | Sandwich~sandwiches~deli sandwich | Chinese food~chinese~chinese takeout | Deli~deli meat~deli platter | Fries~french fries~fries with ketchup~chips
+2: Potato kugel~kugel | Ribs~short ribs~bbq ribs~spare ribs | Pulled beef~pulled brisket~pulled meat | BBQ~barbecue~barbeque~smoked meat | Brisket sandwich~brisket~smoked brisket | Chicken sandwich~grilled chicken sandwich~crispy chicken sandwich | Omelet~omelette~omlette | Cholent~cholent on thursday~thursday night cholent | Sliders~mini burgers | Baguette~baguette sandwich | Subs~sub~hero~heros~hoagie | Soup~soups | Teriyaki chicken~teriyaki~chicken teriyaki | Spicy tuna roll~spicy tuna | Shawarma in laffa~shwarma laffa~schwarma laffa | Burger~burgers~burgerim~cheeseburger~hamburgers | Potato latkes~latkes~latke
+3: Coleslaw~cole slaw | Bao~bao buns | Pizza knish | Quiche | Chili~chilli | Salmon avocado roll~salmon roll | Tempura~shrimp tempura~vegetable tempura | Edamame | Miso soup | Curry~chicken curry | Chicken tikka~tikka masala | Sausages~merguez~sausage | Truffle fries | Poutine
+`,
+'tanach-place':`
+1: Eretz Yisrael~land of israel~israel~yisrael~eretz canaan
+2: Plishtim~pleshes~philistia~eretz plishtim~philistines | Gat~gas~gath | Migdal Bavel~tower of babel~migdal | Har Sinai~midbar sinai~sinai desert~midbar
+3: Nachal Kerit~kerit~cherith | Admah | Tzevoyim~zeboiim~tzeviim | Rechovos~rechovot~rehoboth | Elon Moreh~moreh | Beis El~luz | Tzarfas~tzarfat~zarephath~tzorfas
+`,
+'kings':`
+1: Shlomo~melech shlomo~shlomo hamelech~king shlomo
+2: Yeravam~yerovam ben nevat~yeravam ben nevat~jeroboam ben nebat | Rechavam~rechavam ben shlomo | Shishak~shishak king of egypt~shishak melech mitzrayim
+3: Yotam~yosam~jotham | Nimrod | Avshalom~absalom | Adoniyahu~adoniya~adonijah | Batsheva~bathsheba~bas sheva
+4: Tivni | Sargon | Hadad~hadad the edomite
+`,
+'yomim':`
+2: Rosh Chodesh~rosh chodesh elul~rosh chodesh nissan
+3: Aseres Yemei Teshuva~ten days of repentance~aseres yemei teshuvah~10 days of repentance | Simchas Beis Hashoeiva~simchat beit hashoeivah~simchas beis hashoeivah | Sefiras Haomer~sefira~omer~sefirah~sfira | Erev Pesach
+`,
+'melachos':`
+1: Cooking~ofe~baking~bishul
+2: Carrying~carrying out~hotzaas~hotzaah | Tying~koser | Kindling~lighting
+3: Threshing~dosh~squeezing~sechita~mefarek~dash
+`,
+'tanach-books':`
+2: Divrei Hayamim~divrei hayamim aleph~divrei hayamim beis~divrei hayamim 1~divrei hayamim 2~1 chronicles~2 chronicles | Shmuel~shmuel 1~shmuel 2~samuel 1~samuel 2~samuel i~samuel ii~1 samuel~2 samuel~shmuel alef~shmuel bet | Melachim~kings 1~kings 2~1 kings~2 kings~melachim 1~melachim 2~melachim alef~melachim bet | Yehoshua~yehoshua bin nun~sefer yehoshua
+`,
+'yiddish':`
+2: Meshugge~meshugga~meshuga~meshugah | Mitzvah~mitzva | Yarmulke~yarmulka | Naches~nachas~nachat | Schlep~schlepping~shlepping
+3: Boychik~boychick | Kibosh~kibbosh | Shiksa~shikse | Shaygetz~sheigetz | Shayna punim~shayna~sheine~punim~shana punim~shaina punim | Pisher~pisser | Alter kocker~alte kaker | Kaput~kaputt | Momzer~mamzer | Bisl~bissel~a bissel~a bisl | Geshmak~geshmack | Shvach | Shtus~shtuss | Oysgemutshet~oysgematert
+`,
+'tanach-women':`
+1: Sarah~sarah imeinu | Rivka~rivka imeinu~rivkah imeinu | Rochel~rochel imeinu~rachel imeinu | Leah~leah imeinu
+2: Basya~bas pharaoh~bas paroh~bisya~batya~pharaoh's daughter | Eishes Lot~lot's wife~lots wife~wife of lot~edis | Bnos Tzelafchad~daughters of tzelafchad~bnos tzlafchad~daughters of zelophehad | Elisheva~elisheva bas aminadav
+3: Isha Hashunamis~shunamis~the shunamite~shunamite woman | Naama~mrs noach~eishes noach~noach's wife
+`,
+'objects':`
+2: Washing cup~negel vasser~negel vasser cup~netilas yadayim cup | Yahrzeit candle~yartzeit~yahrtzeit~yortzeit~yartzeit licht
+3: Red string~roite bendel~bendel~red thread~roiteh bendel
+4: Hamsa~hamesh~chamsa
+`,
+'amoraim':`
+2: Ravina~ravina ii~ravina 2
+3: Rav Amram~rav amram chasida | Rav Huna brei d'Rav Yehoshua~rav huna bar yehoshua
+4: Rava bar Rav Chanan | Rabbi Chiya~rav chiya~rebbi chiya | Rav Shimi~rav shimi bar ashi | Rav Papa bar Shmuel
+`,
+'tefillos':`
+2: Maariv~arvit~arvis
+3: Hallel Hagadol | Malchiyos~malchuyos | Zichronos | Shofaros | Mizmor Ledovid~mizmor l'dovid~mizmor ledavid
+`,
+'shabbos-food':`
+1: Salad~green salad~salads~garden salad | Eggs~hard boiled eggs~boiled eggs | Meat~roast~beef | Rolls~bulkas~bulka~bilkelach~bilkel~challah rolls~mezonos rolls | Cookies | Fruit~fruits | Fish~baked fish
+2: Sushi | Franks in blanket~pigs in a blanket~franks n blankets~hot dogs in blankets | Crumb cake~crumb cake | Sweet potato kugel~sweet potatoes~sweet potato | Kishke~derma~kishka | Herring~herring and crackers~herring on crackers | Yerushalmi kugel~kugel yerushalmi | Hummus~tahini~techina~tehina
+3: Olives | Jello~jelly | Fruit soup~cold fruit soup | Onion kugel | Kubbeh~kubbe~kibbeh | Melon
+`,
+'north-america':`
+1: Boro Park~bp~boropark~borough park
+2: Long Island
+3: Jersey City | Bayonne
+4: Hoboken
+`,
+'rebbes':`
+1: Lubavitcher Rebbe~chabad rebbe~chabad~lubavitch~lubavitcher~the lubavitcher | Satmar Rebbe~satmar~satmar rav~satmarer rebbe | Rebbe Nachman~breslov~bratslav~breslover~breslev
+2: Belzer Rebbe~belz~belzer | Gerrer Rebbe~ger~gur~gerer rebbe~gerer~gerrer | Bobover Rebbe~bobov~bobover~bobov 45~bobov forty five | Vizhnitzer Rebbe~vizhnitz~viznitz~vizhnitzer~viznitzer rebbe | Skverer Rebbe~skver~square~skvere~new square rebbe~skverer | Divrei Chaim~sanz~tzanz~sanzer~tzanzer~reb chaim sanzer~sanzer rebbe | Rizhiner~ruzhin~rizhin~reb yisroel ruzhiner~ruzhiner rebbe | Munkatcher Rebbe~munkacs~munkatch~munkatcher | Klausenberger Rebbe~klausenburg~klausenberg~sanz klausenburg | Sar Shalom of Belz~reb shalom belzer~reb sholom belzer | Koznitzer Maggid~koznitz~kozhnitz~kozhnitzer maggid~kozhnitzer
+3: Pupa Rebbe~pupa~pappa~pupper rebbe | Tosher Rebbe~tosh~tosher | Karlin-Stoliner Rebbe~karlin~stolin~karlin stolin~stoliner rebbe~karliner rebbe | Boyaner Rebbe~boyan~boyaner | Slonimer Rebbe~slonim~slonimer | Rabbi Yaakov Yitzchak of Biala~biala~bialer rebbe | Lelover~lelov~lelover rebbe~reb dovid lelover | Rabbi Mordechai Leifer of Nadvorna~nadvorna~nadvorner rebbe | Kalever Rebbe~kalev~kaliv~kaliver rebbe~kaliver | Apter Rav~apta~apt | Ropshitzer~ropshitz~reb naftali ropshitzer~reb naftali of ropshitz | Sassover~sassov~reb moshe leib sassover~reb moshe leib of sassov | Meor Einayim~chernobyl~chernobyler~chernobyler rebbe | Rabbi Yochanan Twersky of Rachmastrivka~rachmastrivka~rachmastrivka rebbe | Talner~tolna~talna~tolner rebbe | Skulener Rebbe~skulen~skulener | Sigheter Rebbe~sighet~siget~atzei chaim~sigeter rebbe | Bostoner Rebbe~boston~bostoner | Spinka Rebbe~spinka | Modzitzer Rebbe~modzitz | Sochatchover~sochatchov | Amshinover~amshinov | Bluzhever Rebbe~bluzhev | Izhbitzer~izhbitza~izbica | Chortkover~chortkov~tchortkov | Husyatiner~husyatin | Lizensk~noam elimelech | Degel Machane Efraim~degel machaneh ephraim~degel machane ephraim~degel
+4: Seret-Vizhnitzer Rebbe~seret vizhnitz~seret viznitz | Pittsburgher Rebbe~pittsburgh~pittsburgher | Rabbi Moshe of Kobrin~kobrin~kobriner~reb moshe kobriner | Rabbi Mordechai of Lechovitch~lechovitch~lechovitcher
+`,
+'shuls':`
+1: 770~chabad~lubavitch~chabad shul~crown heights shul | Altneushul~prague~altneuschul~alt neu schul
+2: Portuguese Synagogue~amsterdam | Dohany~budapest~great synagogue of budapest | Ben Ezra Synagogue~cairo | Young Israel | Jerusalem Great Synagogue~great synagogue~great synagogue jerusalem~the great synagogue~heichal shlomo | Satmar Rodney Street~satmar~satmar shul~rodney street | Bobov 48th Street~bobov~bobov shul | Gerrer Beis Medrash~ger~gerrer shul~ger shul | Beth Medrash Govoha~lakewood~bmg~lakewood yeshiva | Ponevezh Yeshiva~ponevezh~ponevezh yeshiva~ponevez | Agudah of Flatbush~agudah~agudas yisroel | K'hal Adath Jeshurun~kaj~kahal adas yeshurun~breuers~breuer's | Tiferes Yisroel~nissan beck~nisan beck | Remuh~krakow | Gra's Kloiz~gaon's kloiz~gra shul~the gra's kloiz~vilna gaon's shul
+3: Old Synagogue Krakow~old synagogue | Tempel Krakow~tempel | Rabbi Yehuda Hachasid Synagogue~hurvat rabbi yehuda hachasid~rabbi yehuda hachasid shul | Ohel Leah Hong Kong~ohel leah~hong kong | Magen David Mumbai~mumbai~bombay | Shaar Hashomayim~montreal | Mikveh Israel Philadelphia~philadelphia | Kahal Kadosh Beth Elohim~charleston | Plum Street Temple~isaac m wise~cincinnati | Neue Synagoge Berlin~berlin~oranienburger~oranienburger strasse | Venice Ghetto synagogues~venice~scola~scuola | Great Synagogue of Rome~rome | Great Synagogue of Tunis~tunis | Slat Al-Azama~lazama~marrakech | Ibn Danan Synagogue~ibn danan~fez | Kahal Shalom~rhodes | Ohel Rachel~shanghai | Sassoon Synagogue~sassoon~knesses eliyahu | Ichud Shivat Zion~ichud | Yeshurun Synagogue Jerusalem~yeshurun | Ohel~the ohel~rebbe's ohel
+4: Roonstrasse Synagogue~roonstrasse~cologne | Speyer Synagogue~speyer | Mainz Synagogue~mainz | Regensburg Synagogue~regensburg | Livorno Synagogue~livorno | Turin Synagogue~turin | Trieste Synagogue~trieste | Monastir Synagogue~thessaloniki~salonika | Istanbul~neve shalom istanbul | Great Synagogue of Edirne~edirne | Meir Taweig Synagogue~baghdad | Beth El Casablanca~casablanca | Nahon Synagogue~tangier | Mill Street Synagogue | Great Synagogue of Lodz~lodz | Shushan~kever mordechai
+`,
+'parsha':`
+1: Bereishis~bereshis~breishis~braishis
+3: Acharei Mos~acharei~achrei~acharei mos kedoshim | Matos~matos masei~matot masei | Nitzavim~nitzavim vayelech~nitzavim vayeilech | Vayakhel~vayakhel pekudei~vayakel pekudei | Tazria~tazria metzora~tazria metzorah | Behar~behar bechukosai~behar bechukotai | Chukas~chukas balak~chukat balak
+`,
+'mitzvah':`
+1: Kibbud av va'em~kibud av~kibud av vaem~kibbud av~kibud av v'em~honoring your parents~respecting parents
+2: Bris milah~milah~mila | Hafrashas challah~taking challah | Ahavas Yisrael~loving your neighbor~love your fellow~love your neighbor as yourself~veahavta lereacha kamocha~v'ahavta l'reacha kamocha | Teshuvah~repentance~doing teshuva | Lo sirtzach~dont kill~not murdering~not killing~dont murder | Shabbos candles~lighting candles~candle lighting~licht bentching | Arba kosos~four cups~4 cups~four cups of wine | Telling the story of Yetzias Mitzrayim~telling the story~sippur yetzias mitzrayim~haggadah | Zecher Amalek~zachor~remembering amalek | Mechiyas Amalek~wiping out amalek~destroying amalek | Fasting on Yom Kippur~yom kippur~fasting~fasting on yom kippur | Resting on Shabbos~melacha~not doing melacha~not doing work on shabbos~not working on shabbos | Basar bechalav~meat and milk~not eating meat and milk~milk and meat | Mikvah~family purity~taharas hamishpacha | Making brachos~brachos~saying brachos~making a bracha~brochos~berachos | Dwelling in the sukkah~eating in the sukkah~sitting in the sukkah~leisheiv basukkah | Hearing the shofar~hearing shofar | Eating matzah on Pesach~matzah on pesach | Getting married~marrying~marriage~kiddushin~chuppah v'kiddushin | Tzaar baalei chaim~not causing pain to animals~being kind to animals | Shmita~shemitah~shmitah~shemittah~shemita | Not lying~midvar sheker tirchak~dont lie~not to lie | Hiddur Zekeinim~rising for elders~mipnei seiva takum~standing up for elders~rising for the elderly | Honoring a talmid chacham~honoring torah scholars~kavod hatorah | Tochacha~rebuking~giving tochacha~rebuke
+3: Not taking revenge~lo sikom~nekama | Not bearing a grudge~lo sitor~netira | Loving the convert~ahavas hager~not oppressing the convert~not wronging the convert | Not cheating~onaah~onaas mamon | Eating maror~maror | Eating on Erev Yom Kippur~eating on erev yom kippur | Get~divorce | Yichud~not being in yichud | Kiddush~kiddush on shabbos
+`,
+'sefer':`
+1: Kitzur Shulchan Aruch~kitzur~kitzur shulchan oruch~kitzur sa
+2: Maharal~maharal miprag~maharal of prague~sifrei maharal | Gur Aryeh | Noda Biyehuda~nodah beyehudah~noda beyehuda~nodeh beyehuda | Ketzos Hachoshen~ketzos~ketzot | Rabbi Akiva Eiger~reb akiva eiger~rav akiva eiger~chiddushei rabbi akiva eiger | Chidushei Rabbeinu Chaim Halevi~reb chaim~chiddushei reb chaim~reb chaim brisker~chiddushei hagrach | Mesillas Yesharim~path of the just~mesilas yesharim | Tur~tur shulchan aruch~arbaah turim~arba turim | Shulchan Aruch Orach Chaim~orach chaim~orach chayim | Siddur im Dach~siddur harav | Beis Halevi~bais halevi | Sifsei Chaim
+3: Shaarei Yosher | Mishnas Rebbi Aharon~mishnas rabbi aharon | Emes L'Yaakov~emes leyaakov | Chidushei HaGriz~griz~brisker rav~chiddushei hagriz | Igeres Hakodesh~iggeres hakodesh | Sefer Chareidim~chareidim~charedim | Shiurei Daas | Yesod Veshoresh Haavodah~yesod veshoresh | Mishnas Chassidim | Tzetel Katan~tzetl katan
+`
+};
+for (const prompt of flockPrompts) {
+  if (fixAnswers[prompt.id]) prompt.text += '\n' + fixAnswers[prompt.id];
 }
 
 // ---- Weekly plan (week.js, written each Friday by the planner) ----------------
@@ -3170,7 +3403,10 @@ const ranks = [
 ];
 const rankFor = score => ranks.filter(rank => score >= rank.min).at(-1);
 
-const grouped = Object.keys(categories).map(group => activeBank.filter(question => question.group === group));
+// Open-ended prompts (too many possible answers to list fairly) stay playable on a planned day but leave the automatic rotation.
+const RETIRED = new Set(['mitzvah','sefer','rebbes','shuls','chesed','events','organizations','rabbanim','expressions','songs','shabbos','tishrei','seder','pesach-food','europe','mena',
+  ...(Array.isArray(WEEK_PLAN.retire) ? WEEK_PLAN.retire : [])]);
+const grouped = Object.keys(categories).map(group => activeBank.filter(question => question.group === group && !question.retired && !RETIRED.has(question.id)));
 const questionById = new Map([...bank, ...activeBank].map(question => [question.id, question]));
 const key = practice ? 'daily-flock:unlimited:run-v4' : 'daily-flock:daily-v4:' + day;
 const queueKey = 'daily-flock:unlimited:queue-v4';
@@ -3429,6 +3665,7 @@ function spellingDistance(a, b) {
 }
 
 function typoMatches(question, typed) {
+  if ((question.wrong || []).some(guess => normalize(guess) === normalize(typed))) return [];
   const clarification = Object.entries(question.clarify || {}).find(([guess]) => normalize(guess) === normalize(typed));
   if (clarification) return [match(question, clarification[1])];
   const names = variants(question, typed).filter(value => value.length >= 4 && value.length <= 64 && !/\d/.test(value));
@@ -3440,7 +3677,7 @@ function typoMatches(question, typed) {
       if (Math.abs(name.length - alias.length) > limit) continue;
       const distance = spellingDistance(name, alias);
       if (!distance || distance > limit) continue;
-      if (distance === 2 && name[0] !== alias[0] && name.at(-1) !== alias.at(-1)) continue;
+      if (distance === 2 && (name[0] !== alias[0] || Math.min(name.length, alias.length) < 7)) continue;
       candidates.set(row, Math.min(candidates.get(row) ?? Infinity, distance));
     }
   }
