@@ -337,6 +337,7 @@ h1,h2{font-family:Georgia,"Times New Roman",serif}a{color:#fae6a8}button:focus-v
     <div class="dialog-head"><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="Close dialog">×</button></form></div>
     <div id="dialog-content"></div>
   </dialog>
+<script src="week.js"></script>
 <script>
 const FLOCK_STATIC = true;
 'use strict';
@@ -2859,7 +2860,37 @@ for (const prompt of flockPrompts) {
   if (moreAnswers[prompt.id]) prompt.text += '\n' + moreAnswers[prompt.id];
 }
 
-const activeBank = flockPrompts.map(buildPrompt);
+// ---- Weekly plan (week.js, written each Friday by the planner) ----------------
+// week.js may define:  var WEEK = {days, prompts, tierFixes, remove}
+//   prompts   : new or replacement prompts, same text format as prompts.js
+//   tierFixes : {promptId: {"Answer name": "Common"|"Crowd Pick"|"Uncommon"|"Rare"|"Deep Cut"}}
+//   remove    : {promptId: ["Answer name", ...]}  wrong answers to drop
+//   days      : {"YYYY-MM-DD": [7 prompt ids]}
+const WEEK_PLAN = (typeof WEEK === 'object' && WEEK) ? WEEK : {};
+const TIER_BY_NAME = {'Common':1, 'Crowd Pick':6, 'Uncommon':2, 'Rare':3, 'Deep Cut':4};
+for (const extra of Array.isArray(WEEK_PLAN.prompts) ? WEEK_PLAN.prompts : []) {
+  if (!extra || !extra.id || !extra.q || !extra.text || !categories[extra.group]) continue;
+  const at = flockPrompts.findIndex(p => p.id === extra.id);
+  const entry = {group:extra.group, id:extra.id, q:extra.q, options:extra.options || {}, text:extra.text};
+  if (at >= 0) flockPrompts[at] = entry; else flockPrompts.push(entry);
+}
+const activeBank = flockPrompts.map(p => {
+  try { return buildPrompt(p); } catch (error) { console.warn('Skipped prompt', p.id, error.message); return null; }
+}).filter(Boolean);
+for (const [id, names] of Object.entries(WEEK_PLAN.remove || {})) {
+  const q = activeBank.find(x => x.id === id);
+  if (!q || !Array.isArray(names)) continue;
+  const drop = new Set(names.map(n => answerKey(n)));
+  q.a = q.a.filter(row => row[1] === 5 || !drop.has(answerKey(row[0])));
+}
+for (const [id, fixes] of Object.entries(WEEK_PLAN.tierFixes || {})) {
+  const q = activeBank.find(x => x.id === id);
+  if (!q || !fixes) continue;
+  for (const row of q.a) {
+    const tier = TIER_BY_NAME[fixes[row[0]]];
+    if (tier && row[1] !== 5) row[1] = tier;
+  }
+}
 
 ;
 'use strict';
@@ -3197,7 +3228,26 @@ const dailySchedule = grouped.map((group, index) => {
 
 function dailyQuestions(key) {
   const offset = dayIndex(key) - epoch;
-  return dailySchedule.map(group => questionById.get(group[((offset % group.length) + group.length) % group.length]));
+  // Never two questions on the same theme in one day (e.g. two Pesach questions).
+  const themeOf = id => ({'pesach-food':'pesach', 'seder':'pesach', 'tishrei':'tishrei', 'yomim':'holidays', 'chanukah':'chanukah',
+    'shabbos-food':'shabbos', 'shabbos':'shabbos', 'melachos':'shabbos', 'neviim':'tanach-people', 'kings':'tanach-people',
+    'tanach-women':'tanach-people', 'tanach-place':'tanach', 'tanach-books':'tanach', 'tannaim':'chazal', 'amoraim':'chazal',
+    'masechta':'chazal', 'songs':'music', 'singers':'music'})[id] || id;
+  const seen = new Set();
+  const fallback = dailySchedule.map(group => {
+    for (let step = 0; step < group.length; step++) {
+      const q = questionById.get(group[(((offset + step) % group.length) + group.length) % group.length]);
+      if (!seen.has(themeOf(q.id))) { seen.add(themeOf(q.id)); return q; }
+    }
+    return questionById.get(group[((offset % group.length) + group.length) % group.length]);
+  });
+  // A planned day from week.js wins; any missing slot is filled from the normal rotation.
+  const planned = (WEEK_PLAN.days && Array.isArray(WEEK_PLAN.days[key]) ? WEEK_PLAN.days[key] : [])
+    .map(id => questionById.get(id)).filter(Boolean);
+  if (!planned.length) return fallback;
+  const used = new Set(planned.map(q => q.id));
+  for (const q of fallback) if (planned.length < trailLength && !used.has(q.id)) { planned.push(q); used.add(q.id); }
+  return planned.slice(0, trailLength);
 }
 
 function freshPracticeQuestions() {
@@ -3219,12 +3269,16 @@ function freshPracticeQuestions() {
 }
 
 let state = read(key, blank());
-const savedDeck = practice && Array.isArray(state.deck) ? state.deck.map(id => questionById.get(id)) : [];
-let questions = practice
-  ? savedDeck.length === trailLength && savedDeck.every(Boolean) ? savedDeck : freshPracticeQuestions()
-  : dailyQuestions(day);
+// A game already started keeps the questions it started with, even if today's plan changes later.
+if (!practice && !Array.isArray(state.deck) && Array.isArray(state.picks) && state.picks.length) {
+  const offset = dayIndex(day) - epoch;
+  state.deck = dailySchedule.map(group => group[((offset % group.length) + group.length) % group.length]);
+}
+const savedDeck = Array.isArray(state.deck) ? state.deck.map(id => questionById.get(id)) : [];
+const deckOk = savedDeck.length === trailLength && savedDeck.every(Boolean);
+let questions = deckOk ? savedDeck : practice ? freshPracticeQuestions() : dailyQuestions(day);
 if (!Array.isArray(state.picks) || state.picks.some((pick, i) => pick.id !== questions[i]?.id)) state = blank();
-if (practice && (savedDeck.length !== trailLength || !savedDeck.every(Boolean) || !state.deck)) {
+if (!deckOk || !state.deck) {
   state.deck = questions.map(q => q.id);
   write(key, state);
 }
