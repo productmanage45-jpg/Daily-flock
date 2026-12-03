@@ -3066,6 +3066,8 @@ const fixAnswers = {
 1: Lubavitcher Rebbe~chabad rebbe~chabad~lubavitch~lubavitcher~the lubavitcher | Satmar Rebbe~satmar~satmar rav~satmarer rebbe | Rebbe Nachman~breslov~bratslav~breslover~breslev
 2: Belzer Rebbe~belz~belzer | Gerrer Rebbe~ger~gur~gerer rebbe~gerer~gerrer | Bobover Rebbe~bobov~bobover~bobov 45~bobov forty five | Vizhnitzer Rebbe~vizhnitz~viznitz~vizhnitzer~viznitzer rebbe | Skverer Rebbe~skver~square~skvere~new square rebbe~skverer | Divrei Chaim~sanz~tzanz~sanzer~tzanzer~reb chaim sanzer~sanzer rebbe | Rizhiner~ruzhin~rizhin~reb yisroel ruzhiner~ruzhiner rebbe | Munkatcher Rebbe~munkacs~munkatch~munkatcher | Klausenberger Rebbe~klausenburg~klausenberg~sanz klausenburg | Sar Shalom of Belz~reb shalom belzer~reb sholom belzer | Koznitzer Maggid~koznitz~kozhnitz~kozhnitzer maggid~kozhnitzer
 3: Pupa Rebbe~pupa~pappa~pupper rebbe | Tosher Rebbe~tosh~tosher | Karlin-Stoliner Rebbe~karlin~stolin~karlin stolin~stoliner rebbe~karliner rebbe | Boyaner Rebbe~boyan~boyaner | Slonimer Rebbe~slonim~slonimer | Rabbi Yaakov Yitzchak of Biala~biala~bialer rebbe | Lelover~lelov~lelover rebbe~reb dovid lelover | Rabbi Mordechai Leifer of Nadvorna~nadvorna~nadvorner rebbe | Kalever Rebbe~kalev~kaliv~kaliver rebbe~kaliver | Apter Rav~apta~apt | Ropshitzer~ropshitz~reb naftali ropshitzer~reb naftali of ropshitz | Sassover~sassov~reb moshe leib sassover~reb moshe leib of sassov | Meor Einayim~chernobyl~chernobyler~chernobyler rebbe | Rabbi Yochanan Twersky of Rachmastrivka~rachmastrivka~rachmastrivka rebbe | Talner~tolna~talna~tolner rebbe | Skulener Rebbe~skulen~skulener | Sigheter Rebbe~sighet~siget~atzei chaim~sigeter rebbe | Bostoner Rebbe~boston~bostoner | Spinka Rebbe~spinka | Modzitzer Rebbe~modzitz | Sochatchover~sochatchov | Amshinover~amshinov | Bluzhever Rebbe~bluzhev | Izhbitzer~izhbitza~izbica | Chortkover~chortkov~tchortkov | Husyatiner~husyatin | Lizensk~noam elimelech | Degel Machane Efraim~degel machaneh ephraim~degel machane ephraim~degel
+3: Rabbi Yechiel Michel of Zlotchov~michel zlotchover~reb michel zlotchover~michal zlotchover~reb michal zlotchover~michel of zlotchov~zlotchover~zlatchover~zlotchover maggid~reb yechiel michel~yechiel michel of zlotchov~reb michele zlotchover~michel zlochover~zlochover
+4: Shpoler Zeide~shpola zeide~shpoler zeida~shpoler zeidy~shpola zeida~shpala zeda~shpoler zeda~shpola zeda~shpala zeide~shpole zeide~shpoler~the shpoler zeide~zeide of shpola~reb aryeh leib of shpola~reb leib shpoler~der shpoler zeide
 4: Seret-Vizhnitzer Rebbe~seret vizhnitz~seret viznitz | Pittsburgher Rebbe~pittsburgh~pittsburgher | Rabbi Moshe of Kobrin~kobrin~kobriner~reb moshe kobriner | Rabbi Mordechai of Lechovitch~lechovitch~lechovitcher
 `,
 'shuls':`
@@ -3091,6 +3093,40 @@ const fixAnswers = {
 };
 for (const prompt of flockPrompts) {
   if (fixAnswers[prompt.id]) prompt.text += '\n' + fixAnswers[prompt.id];
+}
+
+// Answers ChatGPT listed as real player answers that were still missing (checked Dec 3).
+const fixAnswersGpt = {
+'rebbes':`
+2: Rizhiner~reb yisroel ruzhiner | Rebbe Nachman~reb nachman breslover~rebbe nachman breslover~reb nachman of breslov | Reb Levi Yitzchak of Berditchev~bardichever~bardichever rebbe~berditchever rebbe | Sar Shalom of Belz~reb shulem of belz~reb sholom belzer | Reb Zusha~רבי ר' זושא~ר' זושא~reb zushe of anipoli
+3: Rabbi Simcha Bunim of Pshischa~reb simcha bunim~reb bunim~peshischa~pshischa~pshischer | Divrei Yechezkel~shiniver rav~shinever rav~shiniver | Bohusher Rebbe~bohush~bohusher | Ribnitzer Rebbe~ribnitz~ribnitzer~reb chaim zanvil | Bnei Yissaschar~agra dkala~igra dekallah~agra d'kallah | Meor Einayim~tchernobler~tchernobyler~chernobler | Kashoi Rebbe~kaser~kashau~kashoyer | Sadigura Rebbe~sadigurer~sadigerer
+`,
+'shuls':`
+2: Hurva~בית הכנסת החורבה~החורבה | 770~beis rabbeinu shebebavel~beis rabbeinu | Ari Shul~arizal ashkenazi shul~ari ashkenazi~ari sephardi shul~arizal shul | Altneushul~maharal's shul~maharal shul | Spanish Synagogue~spanish synagogue prague | Portuguese Synagogue~spanish portuguese synagogue amsterdam~amsterdam esnoga
+3: Tzemach Tzedek Shul~tzemach tzedek shul in the old city | Alshich Shul~alshich synagogue | Karo Shul~beit yosef synagogue~yosef karo shul | Kahal Tzion | Avraham Avinu Shul~avraham avinu synagogue~chabad shul in chevron~beit romano | Radegast Synagogue~lodz radegast synagogue | Marina Roscha Synagogue~marina roscha~marina roshcha | Bolshaya Bronnaya Synagogue~bolshaya bronnaya | Grand Choral Synagogue St Petersburg~great choral synagogue st petersburg~st petersburg synagogue | Lazerson Shul | Chasam Sofer Shul~chasam sofer synagogue | Fifth Avenue Synagogue~young israel of fifth avenue | Musmeah Yeshua~musmeah yeshua synagogue~yangon synagogue
+`,
+'mitzvah':`
+2: Pidyon Shvuyim~pidyon shevuyim~redeeming captives | Ma'akeh~putting a fence on your roof~fence on the roof~maakeh | Terumos and Maasros~terumos umaasros~terumos u'maasros | Lulav~netilas lulav~shaking lulav~shaking the lulav | Eating matzah~achilas matzah | Kiddush~kiddush hayom | Shabbos candles~bench licht~licht bentchen~bentch licht | Fearing parents~mora av vaeim~mora av va'em~moira av | Yiras Shamayim~yiras hashem~yiras hashem | Levayas hameis~halvoyas hames~halvayas hameis | Lo saamod al dam reiacha~לא תעמוד על דם רעך~lo saamod
+3: Terumas Hadeshen~terumat hadeshen | Lo sisa~lo sisa es shem hashem~not taking hashem's name in vain~not swearing falsely
+`,
+'sefer':`
+2: Rokeach~sefer harokeach | Ohr Zarua~or zarua | Shulchan Aruch Harav~alter rebbe's shulchan aruch~shulchan aruch hagaon harav | Chovos Halevavos~chovas halvovos~chovos halvovos~chovot halevavot | Sfas Emes~שפת אמת~sefas emes | Ahavas Chesed
+3: Halachos Gedolos~bahag | Sefer Mitzvos Gadol~smag | Sefer Mitzvos Katan~smak | Hemshech Samech Vov~hemshech 5666~samech vov | Hemshech Ayin Beis~ayin beis~hemshech 5672 | Bas Ayin~bat ayin~beis ayin
+`,
+'shabbos-food':`
+1: Matzah balls~matzo ball soup~matzah ball soup~kneidlach soup
+2: Kugel~salt and pepper kugel~overnight kugel~sweet noodle kugel~sweet kugel | Challah~water challah~egg challah | Horseradish~chrayn~chrain~chrein~white horseradish~red horseradish | Egg salad~eier mit tzibel~eier mit tzibbelach~egg and onion | P'tcha~galeh~gala | Helzel~stuffed chicken neck~stuffed neck
+3: Carp~boiled carp~fried carp | Egg barley~farfel~egg barley farfel
+`,
+'north-america':`
+1: Crown Heights~ch~crown hights | Monsey~forshay~muncie~muncie ny~monsy
+`,
+'parsha':`
+3: Nitzavim~נצבים~נצבים וילך
+`
+};
+for (const prompt of flockPrompts) {
+  if (fixAnswersGpt[prompt.id]) prompt.text += '\n' + fixAnswersGpt[prompt.id];
 }
 
 // ---- Weekly plan (week.js, written each Friday by the planner) ----------------
